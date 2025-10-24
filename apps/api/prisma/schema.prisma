@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String
+  passwordHash  String
+  country       String?
+  currency      String? 
+  imageUrl      String?
+  role          Role     @default(USER)
+  isEmailVerified Boolean @default(false)
+  twoFASecret   String?  // otpauth secret
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  inquiries     Inquiry[]
+  sessions      Session[]
+  activityLogs  ActivityLog[]
+}
+
+model Session {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+}
+
+model Inquiry {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  fullName    String
+  phone       String
+  email       String
+  country     String
+  currency    String
+  budget      String
+  serviceTypes String
+  description String
+  fileUrl     String?
+  status      InquiryStatus @default(NEW)
+  createdAt   DateTime @default(now())
+}
+
+model Comment {
+  id          String   @id @default(cuid())
+  authorName  String
+  authorEmail String
+  country     String
+  language    String
+  body        String
+  rating      Int
+  profileUrl  String?
+  isDummy     Boolean @default(false)
+  isApproved  Boolean @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  imageUrl    String?
+  clientType  String
+  rating      Int
+  createdAt   DateTime @default(now())
+}
+
+model SiteSettings {
+  id             Int     @id @default(1)
+  siteName       String  @default("CodeX Digital Software Co")
+  logoUrl        String?
+  faviconUrl     String?
+  primaryColor   String  @default("#1e90ff")
+  accentColor    String  @default("#ffea00")
+  contactEmail   String  @default("codexdigitalsoftwareco@gmail.com")
+  whatsappNumber String  @default("+9660508429788")
+  privacyPolicy  String  @default("")
+  terms          String  @default("")
+  cookies        String  @default("")
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  ip        String?
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum InquiryStatus {
+  NEW
+  PENDING
+  COMPLETED
+}
